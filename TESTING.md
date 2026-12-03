@@ -364,6 +364,32 @@ Documents 看 `LCProbePort-<实例 ID>.json` 里的时间戳与端口是不是�
 
 结论只记快捷指令实际回的东西。这一步不跑任何探针，只看快捷指令的结果。
 
+## M3 — 手动：Coda 在 LC 客体里能不能跑、歌词跟不跟（不用编代码）
+
+背景（已定，不用再测）：Coda 是开源聚合播放器（网易云、QQ、酷狗、汽水、波点五平台，
+自己带逐行＋逐字同步歌词）。源码已核实：Sources 和 ios 里没有任何
+`MPMusicPlayerController`／`systemMusicPlayer` 调用，播放是自己的 AudioPlayer＋
+AudioFileStreamProcessor／AudioPlayerRenderProcessor 一套流式栈——**药丸跟不上 Coda，
+结论和汽水音乐本身一个道理，这条写死**。另：Coda 写了 `MPNowPlayingInfoCenter`
+（NowPlayingManager.swift，歌名、进度、播放状态都往系统写），但这条帮不上药丸——
+NowPlaying 信息各 App 只能读自己的，跨 App 读要走 MediaRemote，客体里没有这权限；
+所以即使 Coda 在放，客体里的 LCLyrics 还是认不到。**别误以为「Coda 写了系统播放信息就能跟」。**
+
+IPA（已确认有）：最新版 **v0.1.4（2026-11-29）**，iOS 未签名 IPA 是
+**Coda-iOS-0.1.4.ipa（8,940,737 字节，约 8.5 MB）**，去 Releases 下这个文件就行，
+另有 altstore.json 源。
+
+1. 在主测机上以 **LC Guest 方式安装 Coda 未签名 IPA**（Coda-iOS-0.1.4.ipa）。
+2. 打开 Coda，**扫码登录要听的平台（汽水或 QQ，皇上自己扫码）**。
+3. 在 Coda 里放一首歌，确认正在播放、有声音。
+4. 看一眼 **Coda 内歌词**：跟不跟？是逐行还是逐字？翻译在不在原文下方？记下来，截一张图。
+5. 切到 **LCLyrics**，看一眼药丸：有没有出来？（预期没有——跟源码结论一致。）
+6. 再切回 Coda，换一首别的平台的歌（例如 QQ 的歌），重复第 4–5 步。
+
+结论只记看到的：Coda 内歌词跟不跟、逐行还是逐字；药丸出没出。
+这一步不跑任何探针。**注意：歌词只在 Coda 应用内看得到，出不了应用；
+登录要皇上自己扫码；Coda 是 AGPL 开源免费软件，正常用没问题。**
+
 ---
 
 ## 测完之后
