@@ -477,8 +477,6 @@
 				100000000000000000000037 /* GuestMusicProbe.swift */,
 				100000000000000000000038 /* PiPProbe.swift */,
 				100000000000000000000044 /* TweakLoaderProbe.swift */,
-			);
-			name = "Probes";
 				100000000000000000000046 /* URLSchemeProbe.swift */,
 				100000000000000000000047 /* AudioSessionProbe.swift */,
 				100000000000000000000048 /* MicCaptureProbe.swift */,
@@ -486,6 +484,8 @@
 				100000000000000000000050 /* MusicKitProbe.swift */,
 				100000000000000000000056 /* ShareLinkProbe.swift */,
 				100000000000000000000057 /* LocalFilePlaybackProbe.swift */,
+			);
+			name = "Probes";
 			path = "Probes";
 			sourceTree = "<group>";
 		};
