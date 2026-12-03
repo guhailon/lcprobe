@@ -66,6 +66,10 @@ private final class ShazamRunState: NSObject, SHSessionDelegate {
     private var timeoutWorkItem: DispatchWorkItem?
     private var matchTimer: DispatchSourceTimer?
 
+    /// 最近一次匹配带回的错误（原样：domain＋code＋message），超时总结里带上。
+    /// v0.2.0（R2 复测）：以前只记 localizedDescription，202 那个数字丢了上下文。
+    private var lastMatchError: String?
+
     private var routeBefore = ""
     private var playbackStateBefore = ""
 
@@ -119,7 +123,9 @@ private final class ShazamRunState: NSObject, SHSessionDelegate {
             do {
                 try self.generator.append(buffer, at: time)
             } catch {
-                self.log.log("[T6] 追加音频签名失败：\(error.localizedDescription)")
+                // v0.2.0（R2 复测）：签名追加失败也记完整错误（domain＋code＋message）。
+                let nsError = error as NSError
+                self.log.log("[T6] 追加音频签名失败：domain=\(nsError.domain) code=\(nsError.code) message=\(error.localizedDescription)")
             }
         }
 
@@ -177,7 +183,10 @@ private final class ShazamRunState: NSObject, SHSessionDelegate {
     func session(_ session: SHSession, didNotFindMatchFor signature: SHSignature, error: Error?) {
         matchInFlight = false
         if let error {
-            log.log("[T6] 一次匹配无结果（带错误）：\(error.localizedDescription)")
+            // v0.2.0（R2 复测）：错误原样记 domain＋code＋message，别只记 202。
+            let nsError = error as NSError
+            lastMatchError = "domain=\(nsError.domain) code=\(nsError.code) message=\(error.localizedDescription)"
+            log.log("[T6] 一次匹配无结果（带错误）：\(lastMatchError ?? "")")
         } else {
             log.log("[T6] 一次匹配无结果，继续等（总限 \(Int(ShazamProbe.timeout)) 秒）")
         }
@@ -191,7 +200,9 @@ private final class ShazamRunState: NSObject, SHSessionDelegate {
         let elapsed = Date().timeIntervalSince(startTime)
         let routeAfter = Self.routeDescription(AVAudioSession.sharedInstance())
         let playbackAfter = Self.playbackStateDescription()
-        let summary = "30 秒无结果（耗时 \(String(format: "%.1f", elapsed)) 秒）；路由是\(routeAfter)；系统音乐播放状态：识别前 \(playbackStateBefore) / 超时后 \(playbackAfter)"
+        // v0.2.0（R2 复测）：超时总结里带上最后一次匹配的完整错误（domain＋code＋message）。
+        let errorSuffix = lastMatchError.map { "；最后一次匹配错误：\($0)" } ?? "；全程无带错误的匹配回调"
+        let summary = "30 秒无结果（耗时 \(String(format: "%.1f", elapsed)) 秒）；路由是\(routeAfter)；系统音乐播放状态：识别前 \(playbackStateBefore) / 超时后 \(playbackAfter)\(errorSuffix)"
         log.log("[T6] \(summary)")
         finish(.failed, summary: summary)
     }

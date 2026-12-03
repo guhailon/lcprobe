@@ -16,6 +16,7 @@ struct DiagnosticsView: View {
     @ObservedObject private var logStore = LogStore.shared
 
     @State private var probes: [ProbeState] = DiagnosticsView.initialStates()
+    @State private var newProbes: [ProbeState] = DiagnosticsView.initialNewStates()
     @State private var isExporting = false
     @State private var runningIDs: Set<String> = []
     @State private var t7ManualPort = ""
@@ -28,6 +29,12 @@ struct DiagnosticsView: View {
                 List {
                     Section(header: Text("探针 T1–T10")) {
                         ForEach($probes) { $state in
+                            probeRow(state: $state)
+                        }
+                    }
+
+                    Section(header: Text("新探针 N1–N7")) {
+                        ForEach($newProbes) { $state in
                             probeRow(state: $state)
                         }
                     }
@@ -157,6 +164,10 @@ struct DiagnosticsView: View {
                     probes[index].outcome = outcome
                     probes[index].summary = summary
                     probes[index].lastRun = Date()
+                } else if let index = newProbes.firstIndex(where: { $0.id == id }) {
+                    newProbes[index].outcome = outcome
+                    newProbes[index].summary = summary
+                    newProbes[index].lastRun = Date()
                 }
             }
         }
@@ -181,6 +192,20 @@ struct DiagnosticsView: View {
             PiPProbe.run(log: logStore, completion: completion)
         case TweakLoaderProbe.id:
             TweakLoaderProbe.run(log: logStore, completion: completion)
+        case URLSchemeProbe.id:
+            URLSchemeProbe.run(log: logStore, completion: completion)
+        case AudioSessionProbe.id:
+            AudioSessionProbe.run(log: logStore, completion: completion)
+        case MicCaptureProbe.id:
+            MicCaptureProbe.run(log: logStore, completion: completion)
+        case SodaContainerProbe.id:
+            SodaContainerProbe.run(log: logStore, completion: completion)
+        case MusicKitProbe.id:
+            MusicKitProbe.run(log: logStore, completion: completion)
+        case ShareLinkProbe.id:
+            ShareLinkProbe.run(log: logStore, completion: completion)
+        case LocalFilePlaybackProbe.id:
+            LocalFilePlaybackProbe.run(log: logStore, completion: completion)
         default:
             DispatchQueue.main.async {
                 runningIDs.remove(id)
@@ -197,6 +222,10 @@ struct DiagnosticsView: View {
                 probes[index].outcome = outcome
                 probes[index].summary = summary
                 probes[index].lastRun = Date()
+            } else if let index = newProbes.firstIndex(where: { $0.id == id }) {
+                newProbes[index].outcome = outcome
+                newProbes[index].summary = summary
+                newProbes[index].lastRun = Date()
             }
         }
     }
@@ -288,6 +317,20 @@ struct DiagnosticsView: View {
             ProbeState(id: GuestMusicProbe.id, title: GuestMusicProbe.title, detail: "T8 LC 内 QQ/网易云", outcome: .notRun, summary: "", lastRun: nil),
             ProbeState(id: PiPProbe.id, title: PiPProbe.title, detail: "T9 系统 PiP", outcome: .notRun, summary: "", lastRun: nil),
             ProbeState(id: TweakLoaderProbe.id, title: TweakLoaderProbe.title, detail: "T10 TweakLoader 注入诊断", outcome: .notRun, summary: "", lastRun: nil),
+        ]
+    }
+
+    // MARK: - 初始状态（新探针 N1–N7）
+
+    private static func initialNewStates() -> [ProbeState] {
+        [
+            ProbeState(id: URLSchemeProbe.id, title: URLSchemeProbe.title, detail: "N1 URL Scheme 查询", outcome: .notRun, summary: "", lastRun: nil),
+            ProbeState(id: AudioSessionProbe.id, title: AudioSessionProbe.title, detail: "N2 AVAudioSession 在播检测", outcome: .notRun, summary: "", lastRun: nil),
+            ProbeState(id: MicCaptureProbe.id, title: MicCaptureProbe.title, detail: "N3 麦克风拾音质量", outcome: .notRun, summary: "", lastRun: nil),
+            ProbeState(id: SodaContainerProbe.id, title: SodaContainerProbe.title, detail: "N4 汽水音乐容器扫描", outcome: .notRun, summary: "", lastRun: nil),
+            ProbeState(id: MusicKitProbe.id, title: MusicKitProbe.title, detail: "N5 MusicKit 在播读取", outcome: .notRun, summary: "", lastRun: nil),
+            ProbeState(id: ShareLinkProbe.id, title: ShareLinkProbe.title, detail: "N6 分享链接转发", outcome: .notRun, summary: "", lastRun: nil),
+            ProbeState(id: LocalFilePlaybackProbe.id, title: LocalFilePlaybackProbe.title, detail: "N7 本地文件放歌", outcome: .notRun, summary: "", lastRun: nil),
         ]
     }
 }

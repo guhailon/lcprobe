@@ -15,13 +15,30 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.1.3</string>
+	<string>0.2.0</string>
 	<key>CFBundleVersion</key>
-	<string>4</string>
+	<string>5</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.guhailong.lcprobe</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>lcprobe</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>qishui</string>
+		<string>qqmusic</string>
+		<string>orpheus</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>LCProbe 需要使用麦克风采集扬声器播放的声音，用于测试音频识别是否可用（T6）。</string>
+	<string>LCProbe 需要使用麦克风采集扬声器播放的声音，用于测试音频识别是否可用（T6）与麦克风拾音质量（N3）。</string>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>LCProbe 需要读取媒体资料库，用于测试公开播放接口是否能读到当前播放的歌曲（T2/T3）。</string>
 	<key>UIDeviceFamily</key>
