@@ -38,7 +38,7 @@ LCProbe 是一个独立的诊断探针工程，不是歌词 App，也不是功�
 | N2 | AudioSessionProbe | 汽水音乐播放时读 `isOtherAudioPlaying`、当前路由、`secondaryAudioShouldBeSilencedHint`（只读） | 能认「在放」还是「没在放」；认不出歌名 |
 | N3 | MicCaptureProbe | 汽水音乐扬声器外放时，麦克风采 10 秒，记 RMS／峰值／非静音 buffer 占比；不调任何识别服务 | 采到 10 秒 + 统计；峰值 ≥ 0.05 且非静音占比 ≥ 30%＝够响，识别路线物理上通 |
 | N4 | SodaContainerProbe | 汽水音乐（`com.soda.music`）容器扫描，QQ 音乐顺带重扫；只列 Documents／Library/Preferences 下的文件名，绝不读内容 | 找到容器与否、含播放状态特征的文件名有无，都有明确记录 |
-| N5 | MusicKitProbe | 汽水音乐播放时读 `ApplicationMusicPlayer` 的播放状态与当前曲目，另读 `MusicAuthorization.currentStatus`（只读，不弹窗要授权） | `notPlaying`／`nil`＝MusicKit 只看得到 Apple Music |
+| N5 | MusicKitProbe | 同一轮采样并排对照 `systemMusicPlayer` 与 `ApplicationMusicPlayer.shared`（各记 title／artist／playbackState），另读 `MusicAuthorization.currentStatus`（只读，不弹窗要授权） | `system` 有歌＝走系统播放器（药丸跟得上）；只有 `application` 有歌＝走应用内播放器（药丸跟不上） |
 | N6 | ShareLinkProbe | App 入口 `.onOpenURL` 把收到的 URL 全串＋时间戳写进日志（靠手动分享触发） | 日志里出现分享的 URL＝分享路线通；没出现＝死 |
 | N7 | LocalFilePlaybackProbe | 文件选择器选一个本地音频文件，`AVPlayer` 播，记 duration 与 currentTime 走不走 | 能播＝「让用户在 LCLyrics 里自己放歌」这条路通 |
 

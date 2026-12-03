@@ -286,13 +286,34 @@ Documents 看 `LCProbePort-<实例 ID>.json` 里的时间戳与端口是不是�
 
 1. 在主测机上打开 **汽水音乐（LC 内的 Guest 版）**，放一首歌，确认正在播放、有声音。
 2. 切到 LiveContainer，打开 LCProbe，点诊断页的 **N5**。
-3. 记录：`MusicAuthorization.currentStatus` 是什么；`playbackStatus` 是 playing 还是别的；
-   `queue.currentEntry` 的歌名 / 歌手是歌名还是 nil。
+3. 记录并排对照的两边：
+   - (a) `systemMusicPlayer`：歌名 / 歌手 / 播放状态 / 进度；
+   - (b) `ApplicationMusicPlayer`：歌名 / 歌手 / 播放状态；
+   - 以及 `MusicAuthorization.currentStatus` 是什么。
 4. 如果读到了歌名，记下歌名是不是汽水音乐正在放的那首；再切到 **Apple Music** 放一首歌，
    点一次 **N5** 对照，看读到的歌名是不是跟着变成 Apple Music 的那首。
 
-通过标准：测准，不是测通——读到确定的播放状态与曲目（或 nil）即通过。
-**判据：`notPlaying`／`nil`＝MusicKit 只看得到 Apple Music。**
+通过标准：测准，不是测通——两边都有确定的读数（或 nil）即通过。
+**判据：(a) system 有歌＝走系统播放器（药丸跟得上）；只有 (b) application 有歌＝
+走应用内播放器（药丸跟不上，哪怕控制中心能显示）；两边都没读到＝notPlaying／nil。**
+
+### Layao 验证（Apple Music 换皮走哪条播放器）
+
+前提（先确认，缺一不可）：
+- **要解密版 IPA 才行**：App Store 买的 IPA 是加密的，导不进 LC；只有解密过的 IPA 才能装成 LC 客体。
+- **要 Apple Music 订阅**：Layao 播 Apple Music 曲库要有效订阅，没有订阅放不了歌。
+- iOS 版本够：Layao 要求 iOS 18+，主测机 iOS 27 没问题。
+
+步骤：
+1. 在 LC 里装好 Layao（解密版 IPA，以 Guest 方式安装）。
+2. 在 Layao 里放一首 Apple Music 的歌，确认正在播放、有声音。
+3. 切到 LiveContainer，打开 LCProbe，点诊断页的 **N5**。
+4. 看并排对照：(a) systemMusicPlayer 那边有没有歌名、(b) ApplicationMusicPlayer 那边有没有歌名。
+   - (a) 有歌＝Layao 走系统播放器，药丸跟得上；
+   - 只有 (b) 有歌＝Layao 走应用内播放器，药丸跟不上（哪怕控制中心能显示歌名）。
+5. 再看 **LCLyrics 药丸**：切到 LCLyrics，看药丸跟不跟这首歌——跟 N5 的 (a)/(b) 对照，
+   验证“system 有歌＝药丸跟得上”这条判断对不对。
+6. Livio Music 等别的 Apple Music 换皮，同一步骤再测一次即可（一轮就知道它走哪条）。
 
 ## N6 — 分享链接转发（手动触发，日志为准）
 
