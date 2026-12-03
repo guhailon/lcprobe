@@ -44,9 +44,12 @@ final class MusicKitProbe {
         log.log("[N5] (a) systemMusicPlayer：title=\(systemTitle) artist=\(systemArtist) playbackState=\(systemState) time=\(systemPlayer.currentPlaybackTime)")
 
         // ---------- (b) ApplicationMusicPlayer.shared：应用内播放器 ----------
+        // WWDC26（Xcode 26.6 SDK 实测）：播放状态在 player.state.playbackStatus；
+        // 当前曲目直接读 queue.currentEntry.title（歌名）与 .subtitle（歌手名），
+        // entry.item 是个 enum（.song(Song) 等），不是 MusicItem，上面没有 .title。
         let appPlayer = ApplicationMusicPlayer.shared
         let appStatus: String
-        switch appPlayer.playbackStatus {
+        switch appPlayer.state.playbackStatus {
         case .playing: appStatus = "playing"
         case .paused: appStatus = "paused"
         case .stopped: appStatus = "stopped"
@@ -54,8 +57,8 @@ final class MusicKitProbe {
         @unknown default: appStatus = "unknown"
         }
         let entry = appPlayer.queue.currentEntry
-        let appTitle = entry?.item?.title ?? "nil"
-        let appArtist = (entry?.item as? Song)?.artist ?? "nil"
+        let appTitle = entry?.title ?? "nil"
+        let appArtist = entry?.subtitle ?? "nil"
         log.log("[N5] (b) ApplicationMusicPlayer：title=\(appTitle) artist=\(appArtist) playbackStatus=\(appStatus)")
 
         // ---------- 并排判据 ----------
